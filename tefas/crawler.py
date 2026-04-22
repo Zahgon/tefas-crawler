@@ -86,78 +86,13 @@ class Crawler:
         Raises:
             ValueError if date format is wrong.
         """  # noqa
-        assert kind in [
-            "YAT",
-            "EMK",
-            "BYF",
-        ], "`kind` should be one of `YAT`, `EMK`, or `BYF`"
-        start_date = _parse_date(start)
-        end_date = _parse_date(end or start)
-        data = {
-            "fontip": kind,
-            "bastarih": start_date,
-            "bittarih": end_date,
-            "fonkod": name.upper() if name else "",
-        }
-
-        # General info pane
-        info_schema = InfoSchema(many=True)
-        info = self._do_post(self.info_endpoint, data)
-        info = info_schema.load(info)
-        info = pd.DataFrame(info, columns=info_schema.fields.keys())
-
-        # Portfolio breakdown pane
-        detail_schema = BreakdownSchema(many=True)
-        detail = self._do_post(self.detail_endpoint, data)
-        detail = detail_schema.load(detail)
-        detail = pd.DataFrame(detail, columns=detail_schema.fields.keys())
-
-        # Merge two panes
-        merged = pd.merge(info, detail, on=["code", "date"])
-
-        # Return only desired columns
-        merged = merged[columns] if columns else merged
-
-        return merged
+        pass
 
     def _do_post(self, endpoint: str, data: Dict[str, str], attempt: int = 0) -> Dict[str, str]:
-        max_attempt = 5
-        try:
-            response = self.session.post(
-                url=f"{self.root_url}/{endpoint}",
-                data=data,
-                cookies=self.cookies,
-                headers=self.headers,
-            )
-            return response.json().get("data", {})
-        except ValueError:
-            if attempt == max_attempt:
-                raise Exception("Max attempt limit reached. Wait for a while before trying again")
-            attempt += 1
-            sleep_sec = attempt * 5
-            print("Stuck at rate limiting or robot check. Waiting for "+str(sleep_sec)+" seconds to retry. Attempt #"+str(attempt))
-            time.sleep(sleep_sec)
-            print("Trying..")
-            return self._do_post(endpoint, data, attempt)
+        pass
 
 def _parse_date(date: Union[str, datetime]) -> str:
-    if isinstance(date, datetime):
-        formatted = datetime.strftime(date, "%d.%m.%Y")
-    elif isinstance(date, str):
-        try:
-            parsed = datetime.strptime(date, "%Y-%m-%d")
-        except ValueError as exc:
-            raise ValueError(
-                "Date string format is incorrect. It should be `YYYY-MM-DD`"
-            ) from exc
-        else:
-            formatted = datetime.strftime(parsed, "%d.%m.%Y")
-    else:
-        raise ValueError(
-            "`date` should be a string like 'YYYY-MM-DD' "
-            "or a `datetime.datetime` object."
-        )
-    return formatted
+    pass
 
 
 def _get_session() -> requests.Session:
@@ -175,24 +110,4 @@ def _get_session() -> requests.Session:
     - https://stackoverflow.com/questions/71603314/ssl-error-unsafe-legacy-renegotiation-disabled/
     - https://github.com/urllib3/urllib3/issues/2653
     """
-
-    class CustomHttpAdapter(HTTPAdapter):
-        def __init__(self, ssl_context=None, **kwargs):
-            self.ssl_context = ssl_context
-            super().__init__(**kwargs)
-
-        def init_poolmanager(
-            self, connections, maxsize, block=False
-        ):  # pylint: disable=arguments-differ
-            self.poolmanager = PoolManager(
-                num_pools=connections,
-                maxsize=maxsize,
-                block=block,
-                ssl_context=self.ssl_context,
-            )
-
-    ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
-    ctx.options |= 0x4  # OP_LEGACY_SERVER_CONNECT
-    session = requests.session()
-    session.mount("https://", CustomHttpAdapter(ctx))
-    return session
+    pass

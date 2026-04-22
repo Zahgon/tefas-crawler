@@ -19,15 +19,12 @@ class InfoSchema(Schema):
     @pre_load
     def pre_load_hook(self, input_data, **kwargs):
         # Convert milliseconds Unix timestamp to date
-        seconds_timestamp = int(input_data["TARIH"]) / 1000
-        input_data["TARIH"] = date.fromtimestamp(seconds_timestamp).isoformat()
-        return input_data
+        pass
 
     @post_load
     def post_load_hool(self, output_data, **kwargs):
         # Fill missing fields with default None
-        output_data = {f: output_data.setdefault(f) for f in self.fields}
-        return output_data
+        pass
 
     # pylint: enable=no-self-use
     # pylint: enable=unused-argument
@@ -94,22 +91,12 @@ class BreakdownSchema(Schema):
     @pre_load
     def pre_load_hook(self, input_data, **kwargs):
         # Convert milliseconds Unix timestamp to date
-        seconds_timestamp = int(input_data["TARIH"]) / 1000
-        input_data["TARIH"] = date.fromtimestamp(seconds_timestamp).isoformat()
-        return input_data
+        pass
 
     @post_load
     def post_load_hook(self, output_data, **kwargs):
         # Replace None values with 0 for float fields
-        output_data = {
-            k: v
-            if not (isinstance(self.fields[k], fields.Float) and v is None)
-            else 0.0
-            for k, v in output_data.items()
-        }
-        # Fill missing fields with default None
-        output_data = {f: output_data.setdefault(f) for f in self.fields}
-        return output_data
+        pass
 
     # pylint: enable=no-self-use
     # pylint: enable=unused-argument
